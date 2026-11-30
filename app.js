@@ -39,15 +39,16 @@ onAuthStateChanged(auth, (user) => {
     const authBtn = document.getElementById('authBtn');
     if (isAdmin) {
         panel.classList.remove('hidden');
-        authBtn.textContent = '登出管理員';
+        authBtn.textContent = '登出';
         authBtn.classList.replace('bg-slate-800', 'bg-red-600');
     } else {
         panel.classList.add('hidden');
-        authBtn.textContent = '管理員登入';
+        authBtn.textContent = '管理';
         authBtn.classList.replace('bg-red-600', 'bg-slate-800');
     }
     renderProducts();
 });
+
 
 onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snap) => {
     document.getElementById('loadingIndicator').classList.add('hidden');
