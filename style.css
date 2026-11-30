@@ -121,11 +121,10 @@ section.h-\[360px\] {
     margin: 1.25rem auto 2.5rem auto !important;
     padding: 0 1rem !important;
     background: transparent !important;
-    height: 410px !important; /* 加高輪播列，5 張直拍圖自然等比例放大 */
+    height: 400px !important;
     position: relative;
 }
 
-/* 2. 使用 space-between 讓最左與最右兩張直接貼齊紅線，中間自動均分寬敞間隔 */
 .carousel-track {
     display: flex !important;
     align-items: center;
@@ -134,54 +133,62 @@ section.h-\[360px\] {
     width: 100% !important;
     height: 100% !important;
     overflow: hidden;
-    border-radius: 16px;
 }
 
 .carousel-card {
+    position: relative;
     height: 100% !important;
-    border-radius: 14px;
+    border-radius: 16px;
     overflow: hidden;
-    flex-shrink: 0;
+    background: #0f172a;
     transition: all 0.4s ease;
 }
 
+/* 中間主圖佔 46% 寬度、左右預覽各佔 25% 寬度，加間隔剛好 100% 撐滿紅線 */
 .carousel-card.center {
-    width: fit-content !important;
+    flex: 1 1 46% !important;
     box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
     z-index: 10;
-    transform: scale(1.02);
 }
 
 .carousel-card.side {
-    width: fit-content !important;
+    flex: 1 1 25% !important;
     opacity: 0.55;
     cursor: pointer;
     display: block !important;
 }
+.carousel-card.side:hover { opacity: 0.85; }
 
-.carousel-card.outer-side { display: none !important; opacity: 0.35; }
-@media (min-width: 1024px) { .carousel-card.outer-side { display: block !important; } }
-
+/* 2. 同色系柔焦底圖 + 100% 完整原圖（直拍、橫拍都不裁切變形） */
+.carousel-bg-blur {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(22px) brightness(0.45);
+    transform: scale(1.15);
+}
 .carousel-main-img {
-    width: auto !important;
+    position: relative;
+    width: 100% !important;
     height: 100% !important;
-    object-fit: cover !important;
+    object-fit: contain !important;
+    z-index: 1;
     display: block;
 }
 
-/* 橫拍海報自動切換 3 張寬幅並排，同樣撐滿紅線對齊 */
-.carousel-track.is-landscape .carousel-card.center .carousel-main-img { max-width: 660px !important; }
-.carousel-track.is-landscape .carousel-card.side .carousel-main-img { max-width: 280px !important; }
-
-/* 3. 左右箭頭收回紅線內側並置中對齊 */
+/* 3. 左右切換按鈕貼齊紅線內側 */
 section.h-\[360px\] > button:first-of-type { left: 1.5rem !important; top: 50%; transform: translateY(-50%); z-index: 30; }
 section.h-\[360px\] > button:last-of-type { right: 1.5rem !important; top: 50%; transform: translateY(-50%); z-index: 30; }
 
-/* 4. 手機版微調維持置中與左右預覽 */
+/* 4. 手機版自適應比例（中間主圖寬敞、左右露出預覽） */
 @media (max-width: 767px) {
     section.h-\[360px\] { height: 310px !important; padding: 0 !important; }
-    .carousel-track { justify-content: center !important; gap: 0.65rem !important; border-radius: 0; }
-    .carousel-card.center .carousel-main-img { max-width: 58vw !important; }
+    .carousel-track { gap: 0.6rem !important; }
+    .carousel-card.center { flex: 0 0 64% !important; }
+    .carousel-card.side { flex: 0 0 24% !important; }
 }
 
 
