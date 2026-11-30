@@ -339,6 +339,36 @@ function renderBanners() {
 .carousel-track.is-landscape .carousel-card.side .carousel-main-img {
     max-width: 260px !important;
 }
+const marqueeDoc = doc(db, "settings", "marquee");
+
+onSnapshot(marqueeDoc, (snap) => {
+    const bar = document.getElementById('marqueeBar');
+    const textEl = document.getElementById('marqueeTextDisplay');
+    const enableIn = document.getElementById('enableMarquee');
+    const textIn = document.getElementById('marqueeTextInput');
+
+    if (snap.exists()) {
+        const data = snap.data();
+        const show = data.enabled !== false;
+        if (bar) bar.classList.toggle('hidden', !show);
+        if (textEl && data.text) textEl.textContent = data.text;
+        if (enableIn) enableIn.checked = show;
+        if (textIn) textIn.value = data.text || "";
+    }
+});
+
+window.saveMarqueeSetting = async (e) => {
+    e.preventDefault();
+    try {
+        await setDoc(marqueeDoc, {
+            enabled: document.getElementById('enableMarquee').checked,
+            text: document.getElementById('marqueeTextInput').value.trim()
+        });
+        alert("跑馬燈公告已儲存並即時更新！");
+    } catch (err) {
+        alert("儲存失敗：" + err.message);
+    }
+};
 
 
 
