@@ -143,14 +143,20 @@ section.h-\[360px\] {
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
     z-index: 10;
 }
+/* 1. 讓手機版與電腦版皆顯示左右兩側預覽圖 */
 .carousel-card.side {
     width: fit-content !important;
     max-width: 45vw;
     opacity: 0.45;
     cursor: pointer;
-    display: none;
+    display: block !important;
 }
-@media (min-width: 768px) { .carousel-card.side { display: block; } }
+
+/* 2. 手機版輪播軌道間距微調，讓左右預覽圖自然露出在螢幕兩側 */
+@media (max-width: 767px) {
+    .carousel-track { gap: 0.65rem !important; }
+    .carousel-card.center .carousel-main-img { max-width: 58vw !important; }
+}
 
 /* 圖片高度撐滿輪播列，寬度等比例自動延展，徹底消除左右黑邊 */
 .carousel-bg-blur { display: none !important; }
