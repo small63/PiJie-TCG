@@ -183,13 +183,24 @@ section.h-\[360px\] {
 section.h-\[360px\] > button:first-of-type { left: 1.5rem !important; top: 50%; transform: translateY(-50%); z-index: 30; }
 section.h-\[360px\] > button:last-of-type { right: 1.5rem !important; top: 50%; transform: translateY(-50%); z-index: 30; }
 
-/* 4. 手機版自適應比例（中間主圖寬敞、左右露出預覽） */
+/* 4. 修復手機版輪播置中對齊與直拍卡片比例 */
 @media (max-width: 767px) {
-    section.h-\[360px\] { height: 310px !important; padding: 0 !important; }
-    .carousel-track { gap: 0.6rem !important; }
-    .carousel-card.center { flex: 0 0 64% !important; }
-    .carousel-card.side { flex: 0 0 24% !important; }
+    section.h-\[360px\] { height: 320px !important; padding: 0.75rem 0 !important; }
+    .carousel-track {
+        justify-content: center !important;
+        gap: 0.65rem !important;
+    }
+    .carousel-card.center {
+        flex: 0 0 50% !important;
+    }
+    .carousel-card.side {
+        flex: 0 0 32% !important;
+    }
+    .carousel-card.center .carousel-main-img {
+        object-fit: cover !important;
+    }
 }
+
 
 
 /* 圖片高度撐滿輪播列，寬度等比例自動延展，徹底消除左右黑邊 */
