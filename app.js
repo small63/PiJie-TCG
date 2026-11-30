@@ -95,41 +95,31 @@ function renderBanners() {
     const len = list.length;
     if (currentBannerIdx >= len) currentBannerIdx = 0;
 
-    const currentItem = list[currentBannerIdx];
-    const getIdx = (offset) => (currentBannerIdx + offset + len * 2) % len;
+    const prevIdx = (currentBannerIdx - 1 + len) % len;
+    const nextIdx = (currentBannerIdx + 1) % len;
 
     const buildCard = (item, role, clickFn) => `
         <div ${clickFn ? `onclick="${clickFn}"` : ''} class="carousel-card ${role}">
+            <img src="${item.image}" class="carousel-bg-blur">
             <img src="${item.image}" alt="${item.title}" class="carousel-main-img">
             <div class="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
-            <div class="absolute bottom-3 left-4 right-4 z-20 text-white">
-                <span class="inline-block bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded mb-1">${item.tag}</span>
-                <h2 class="text-sm md:text-base font-extrabold leading-snug line-clamp-1">${item.title}</h2>
+            <div class="absolute bottom-4 left-5 right-5 z-20 text-white">
+                <span class="inline-block bg-amber-500 text-slate-950 text-[11px] font-extrabold px-2.5 py-0.5 rounded mb-1">${item.tag}</span>
+                <h2 class="text-base md:text-xl font-extrabold leading-snug line-clamp-1">${item.title}</h2>
+                <p class="text-slate-300 text-xs line-clamp-1 mt-0.5">${item.desc}</p>
             </div>
         </div>`;
 
-    const drawTrack = (isLandscape) => {
-        const showOuter = !isLandscape && len > 2;
-        container.innerHTML = `<div class="carousel-track ${isLandscape ? 'is-landscape' : ''}">
-            ${showOuter ? buildCard(list[getIdx(-2)], 'side outer-side', 'goBanner(' + getIdx(-2) + ')') : ''}
-            ${len > 1 ? buildCard(list[getIdx(-1)], 'side', 'prevBanner()') : ''}
-            ${buildCard(currentItem, 'center', '')}
-            ${len > 1 ? buildCard(list[getIdx(1)], 'side', 'nextBanner()') : ''}
-            ${showOuter ? buildCard(list[getIdx(2)], 'side outer-side', 'goBanner(' + getIdx(2) + ')') : ''}
-        </div>`;
-    };
-
-    const probe = new Image();
-    probe.onload = () => drawTrack(probe.naturalWidth > probe.naturalHeight * 1.15);
-    probe.onerror = () => drawTrack(false);
-    probe.src = currentItem.image;
+    container.innerHTML = `<div class="carousel-track">
+        ${len > 1 ? buildCard(list[prevIdx], 'side', 'prevBanner()') : ''}
+        ${buildCard(list[currentBannerIdx], 'center', '')}
+        ${len > 1 ? buildCard(list[nextIdx], 'side', 'nextBanner()') : ''}
+    </div>`;
 
     dots.innerHTML = list.map((_, i) => `<button onclick="goBanner(${i})" class="h-2 rounded-full transition ${i === currentBannerIdx ? 'bg-amber-400 w-6' : 'bg-white/60 w-2'}"></button>`).join('');
     clearInterval(bannerTimer);
     if (len > 1) bannerTimer = setInterval(() => window.nextBanner(), 5000);
 }
-
-
 window.nextBanner = () => { const len = banners.length || 1; currentBannerIdx = (currentBannerIdx + 1) % len; renderBanners(); };
 window.prevBanner = () => { const len = banners.length || 1; currentBannerIdx = (currentBannerIdx - 1 + len) % len; renderBanners(); };
 window.goBanner = (i) => { currentBannerIdx = i; renderBanners(); };
