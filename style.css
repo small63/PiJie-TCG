@@ -187,6 +187,19 @@ section.h-\[360px\] > button {
 /* 圖片點擊放大燈箱樣式 */
 #imageLightbox { background-color: rgba(2, 6, 23, 0.85); backdrop-filter: blur(4px); }
 #lightboxImg { max-height: 75vh; width: 100%; object-fit: contain; display: block; }
+/* 修復購物車結帳區輸入框配色（深色底 + 高對比亮白文字） */
+#cartSection input {
+    background-color: #020617 !important;
+    color: #ffffff !important;
+    border: 1px solid #475569 !important;
+}
+#cartSection input::placeholder {
+    color: #94a3b8 !important;
+}
+#cartSection input:focus {
+    border-color: #f59e0b !important;
+    outline: none;
+}
 
 
 
