@@ -136,18 +136,35 @@ section.h-\[360px\] {
     background: #0f172a;
     transition: all 0.4s ease;
 }
+/* 1. 輪播卡片寬度自動配合照片原始比例（直拍、橫拍皆滿框無黑邊） */
 .carousel-card.center {
-    width: 90%;
-    max-width: 760px;
+    width: fit-content !important;
+    max-width: 90vw;
     box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
     z-index: 10;
 }
 .carousel-card.side {
-    width: 460px;
+    width: fit-content !important;
+    max-width: 45vw;
     opacity: 0.45;
     cursor: pointer;
     display: none;
 }
+@media (min-width: 768px) { .carousel-card.side { display: block; } }
+
+/* 圖片高度撐滿輪播列，寬度等比例自動延展，徹底消除左右黑邊 */
+.carousel-bg-blur { display: none !important; }
+.carousel-main-img {
+    width: auto !important;
+    height: 100% !important;
+    max-width: 88vw;
+    object-fit: cover !important;
+    display: block;
+}
+
+/* 左右切換箭頭固定在輪播區兩側，不隨卡片寬度跑位 */
+section.h-\[360px\] > button:first-of-type { left: 1rem !important; z-index: 30; }
+section.h-\[360px\] > button:last-of-type { right: 1rem !important; z-index: 30; }
 @media (min-width: 1024px) { .carousel-card.side { display: block; } }
 
 /* 2. 模糊底圖 + 完整清晰主圖（直拍卡牌絕不拉長裁切） */
@@ -218,6 +235,19 @@ section.h-\[360px\] > button {
     background-color: #f59e0b !important;
     color: #0f172a !important;
 }
-
+@media (max-width: 767px) {
+    section.-mt-8 .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+    }
+    section.-mt-8 .grid > div {
+        flex-direction: column !important;
+        text-align: center;
+        padding: 0.65rem 0.4rem !important;
+        gap: 0.35rem !important;
+    }
+    section.-mt-8 h3 { font-size: 0.72rem !important; line-height: 1.25; }
+    section.-mt-8 p { font-size: 0.62rem !important; line-height: 1.2; }
+}
 
 
