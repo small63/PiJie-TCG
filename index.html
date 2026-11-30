@@ -113,6 +113,38 @@
             0% { transform: translateX(0); }
             100% { transform: translateX(-100%); }
         }
+                /* 7. 修復活動文字跑馬燈配色與放大尺寸（黑底亮金字＋高對比標籤） */
+        #marqueeBar {
+            background: linear-gradient(90deg, #020617 0%, #0f172a 50%, #020617 100%) !important;
+            border-bottom: 1px solid rgba(245, 158, 11, 0.45) !important;
+            padding: 0.65rem 1rem !important;
+            display: block !important;
+        }
+        #marqueeBar.hidden { display: none !important; }
+        #marqueeBar > div {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.75rem !important;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+        #marqueeBar > div > span:first-child {
+            background-color: #f59e0b !important;
+            color: #020617 !important;
+            font-size: 0.8rem !important;
+            font-weight: 900 !important;
+            padding: 0.25rem 0.65rem !important;
+            border-radius: 6px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        #marqueeTextDisplay {
+            color: #fde047 !important; /* 亮金黃色文字，在深黑底上極清晰 */
+            font-size: 0.95rem !important; /* 放大字體 */
+            font-weight: 700 !important;
+            letter-spacing: 0.03em;
+        }
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
