@@ -200,6 +200,24 @@ section.h-\[360px\] > button {
     border-color: #f59e0b !important;
     outline: none;
 }
+/* 修復圖片放大燈箱右上角關閉按鈕（高對比深底白字、正圓形置中） */
+#imageLightbox button {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    color: #ffffff !important;
+    border: 2px solid #f59e0b !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px !important;
+    line-height: 1 !important;
+}
+#imageLightbox button:hover {
+    background-color: #f59e0b !important;
+    color: #0f172a !important;
+}
 
 
 
