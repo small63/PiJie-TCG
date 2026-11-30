@@ -255,5 +255,45 @@ section.h-\[360px\] > button {
     section.-mt-8 h3 { font-size: 0.72rem !important; line-height: 1.25; }
     section.-mt-8 p { font-size: 0.62rem !important; line-height: 1.2; }
 }
+function renderBanners() {
+    const container = document.getElementById('bannerContainer');
+    const dots = document.getElementById('bannerDots');
+    const fallback = { tag: "PiJie TCG 2026", title: "寶可夢卡牌原箱與單卡批發", desc: "日版、繁中版、美版即時報價", image: "logo.png" };
+    const list = banners.length > 0 ? banners : [fallback];
+    const len = list.length;
+    if (currentBannerIdx >= len) currentBannerIdx = 0;
+
+    const getIdx = (offset) => (currentBannerIdx + offset + len * 2) % len;
+
+    const buildCard = (item, role, clickFn) => `
+        <div ${clickFn ? `onclick="${clickFn}"` : ''} class="carousel-card ${role}">
+            <img src="${item.image}" alt="${item.title}" class="carousel-main-img">
+            <div class="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+            <div class="absolute bottom-3 left-4 right-4 z-20 text-white">
+                <span class="inline-block bg-amber-500 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded mb-1">${item.tag}</span>
+                <h2 class="text-sm md:text-base font-extrabold leading-snug line-clamp-1">${item.title}</h2>
+            </div>
+        </div>`;
+
+    container.innerHTML = `<div class="carousel-track">
+        ${len > 2 ? buildCard(list[getIdx(-2)], 'side outer-side', 'goBanner(' + getIdx(-2) + ')') : ''}
+        ${len > 1 ? buildCard(list[getIdx(-1)], 'side', 'prevBanner()') : ''}
+        ${buildCard(list[currentBannerIdx], 'center', '')}
+        ${len > 1 ? buildCard(list[getIdx(1)], 'side', 'nextBanner()') : ''}
+        ${len > 2 ? buildCard(list[getIdx(2)], 'side outer-side', 'goBanner(' + getIdx(2) + ')') : ''}
+    </div>`;
+
+    dots.innerHTML = list.map((_, i) => `<button onclick="goBanner(${i})" class="h-2 rounded-full transition ${i === currentBannerIdx ? 'bg-amber-400 w-6' : 'bg-white/60 w-2'}"></button>`).join('');
+    clearInterval(bannerTimer);
+    if (len > 1) bannerTimer = setInterval(() => window.nextBanner(), 5000);
+}
+/* 橫拍海報自動切換為 3 張寬幅並排，避免被擠壓 */
+.carousel-track.is-landscape .carousel-card.center .carousel-main-img {
+    max-width: 680px !important;
+}
+.carousel-track.is-landscape .carousel-card.side .carousel-main-img {
+    max-width: 260px !important;
+}
+
 
 
