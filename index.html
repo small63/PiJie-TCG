@@ -105,7 +105,14 @@
             border: none !important;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
         }
-
+                /* 6. 活動公告文字跑馬燈樣式 */
+        .marquee-wrap { overflow: hidden; white-space: nowrap; position: relative; }
+        .marquee-content { display: inline-block; padding-left: 100%; animation: marqueeScroll 22s linear infinite; }
+        .marquee-wrap:hover .marquee-content { animation-play-state: paused; }
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
@@ -129,6 +136,15 @@
             </div>
         </div>
     </header>
+        <!-- 活動文字跑馬燈 -->
+    <div id="marqueeBar" class="bg-slate-950 border-b border-amber-500/30 text-amber-300 text-xs py-2 px-3">
+        <div class="max-w-7xl mx-auto flex items-center gap-2">
+            <span class="bg-amber-500 text-slate-950 font-extrabold text-[10px] px-2 py-0.5 rounded shrink-0">📢 最新公告</span>
+            <div class="marquee-wrap flex-1 font-medium tracking-wide">
+                <span id="marqueeTextDisplay" class="marquee-content">歡迎來到 PiJie TCG！日版、繁中版寶可夢卡牌原箱與單卡即時報價，全館現貨滿額享免運優惠，歡迎批發商洽詢！</span>
+            </div>
+        </div>
+    </div>
     <section class="relative bg-slate-900 text-white overflow-hidden h-[360px] md:h-[420px] select-none">
         <div id="bannerContainer" class="relative w-full h-full">
             <div class="flex items-center justify-center h-full text-slate-400 text-sm">正在載入最新消息...</div>
@@ -212,6 +228,16 @@
                 <input type="url" id="paymentLinkInput" placeholder="貼上綠界 / 藍新 / LINE Pay 收款網址 (https://...)" required class="border rounded-lg px-3 py-2 text-sm md:col-span-4">
                 <input type="text" id="paymentNoteInput" placeholder="付款說明 (例: 匯款後請私訊官方LINE)" class="border rounded-lg px-3 py-2 text-sm md:col-span-1">
                 <button type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg px-4 py-2 text-sm transition">儲存付款設定</button>
+            </form>
+        </div>
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-amber-900 mb-3">📢 活動文字跑馬燈設定</h3>
+            <form onsubmit="saveMarqueeSetting(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white p-4 rounded-lg border border-amber-200 items-center text-sm">
+                <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="enableMarquee" checked class="w-4 h-4 accent-amber-600"> 顯示跑馬燈
+                </label>
+                <input type="text" id="marqueeTextInput" placeholder="輸入跑馬燈公告文字 (例: 🔥 日版新彈原箱到貨！下單立即保留庫存)" required class="border rounded-lg px-3 py-2 md:col-span-4">
+                <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg px-4 py-2 transition">儲存公告</button>
             </form>
         </div>
                 <div class="bg-purple-50 border-2 border-purple-400 rounded-xl p-6 shadow-sm">
