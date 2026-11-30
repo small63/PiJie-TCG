@@ -30,7 +30,11 @@ let currentCurrency = { code: 'TWD', rate: 1, symbol: 'NT$' };
 let cart = [];
 const ordersCol = collection(db, "orders");
 let orders = [];
-let paymentConfig = { url: "", note: "確認商品數量與總金額後，點擊前往付款並填寫收件資訊。" };
+let paymentConfig = {
+    enableCard: true, cardUrl: "",
+    enableEpay: false, epayUrl: "",
+    enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號"
+};
 let currentPage = 1;
 const itemsPerPage = 12;
 onAuthStateChanged(auth, (user) => {
@@ -57,10 +61,21 @@ onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snap) => {
     renderProducts();
 });
 
-onSnapshot(query(bannersCol, orderBy("createdAt", "desc")), (snap) => {
-    banners = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderBanners();
-    renderAdminBanners();
+onSnapshot(settingsDoc, (snap) => {
+    if (snap.exists()) {
+        paymentConfig = { ...paymentConfig, ...snap.data() };
+        const setVal = (id, val, isCheck = false) => {
+            const el = document.getElementById(id);
+            if (el) isCheck ? (el.checked = !!val) : (el.value = val || "");
+        };
+        setVal('enableCard', paymentConfig.enableCard, true);
+        setVal('cardUrlInput', paymentConfig.cardUrl);
+        setVal('enableEpay', paymentConfig.enableEpay, true);
+        setVal('epayUrlInput', paymentConfig.epayUrl);
+        setVal('enableBank', paymentConfig.enableBank, true);
+        setVal('bankInfoInput', paymentConfig.bankInfo);
+    }
+    renderPaymentOptions();
 });
 onSnapshot(settingsDoc, (snap) => {
     if (snap.exists()) {
@@ -299,13 +314,52 @@ window.savePaymentLink = async (e) => {
     e.preventDefault();
     try {
         await setDoc(settingsDoc, {
-            url: document.getElementById('paymentLinkInput').value.trim(),
-            note: document.getElementById('paymentNoteInput').value.trim()
+            enableCard: document.getElementById('enableCard').checked,
+            cardUrl: document.getElementById('cardUrlInput').value.trim(),
+            enableEpay: document.getElementById('enableEpay').checked,
+            epayUrl: document.getElementById('epayUrlInput').value.trim(),
+            enableBank: document.getElementById('enableBank').checked,
+            bankInfo: document.getElementById('bankInfoInput').value.trim()
         });
-        alert("付款連結設定已儲存！");
+        alert("付款方式設定已儲存並即時同步至前台！");
     } catch (err) { alert("儲存失敗：" + err.message); }
 };
 
+function renderPaymentOptions() {
+    const box = document.getElementById('paymentMethodsContainer');
+    if (!box) return;
+    const opts = [];
+    if (paymentConfig.enableCard) opts.push({ val: 'card', label: '💳 線上刷卡' });
+    if (paymentConfig.enableEpay) opts.push({ val: 'epay', label: '📱 電子支付' });
+    if (paymentConfig.enableBank) opts.push({ val: 'bank', label: '🏦 銀行匯款' });
+
+    if (opts.length === 0) {
+        box.innerHTML = `<div class="text-xs text-slate-400 bg-slate-900 p-3 rounded-lg">目前僅提供客服聯繫對帳</div>`;
+        return;
+    }
+
+    box.innerHTML = opts.map((o, i) => `
+        <label>
+            <input type="radio" name="payMethod" value="${o.val}" ${i === 0 ? 'checked' : ''} onchange="handlePayMethodChange()" class="accent-amber-400">
+            <span>${o.label}</span>
+        </label>`).join('');
+    handlePayMethodChange();
+}
+window.handlePayMethodChange = () => {
+    const selected = document.querySelector('input[name="payMethod"]:checked')?.value;
+    const bankBox = document.getElementById('bankAccountDisplay');
+    const btn = document.getElementById('checkoutSubmitBtn');
+    if (!bankBox || !btn) return;
+
+    if (selected === 'bank') {
+        bankBox.classList.remove('hidden');
+        bankBox.innerHTML = `<b>🏦 匯款帳號資訊：</b>${paymentConfig.bankInfo || '請聯繫客服取得帳號'}<br><span class="text-slate-400">送出訂單後將為您保留庫存，請於 24 小時內完成轉帳。</span>`;
+        btn.textContent = "確認送出訂單並保留庫存";
+    } else {
+        bankBox.classList.add('hidden');
+        btn.textContent = selected === 'epay' ? "確認訂單並前往電子支付" : "確認訂單並前往線上刷卡";
+    }
+};
 window.addToCart = (id) => {
     const p = products.find(x => x.id === id);
     if (!p || (p.stock ?? 0) <= 0) return;
@@ -378,6 +432,21 @@ window.checkPayLink = (e) => {
 window.submitOrder = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return alert("購物車是空的，請先加入商品！");
+
+    const name = document.getElementById('buyerName').value.trim();
+    const phone = document.getElementById('buyerPhone').value.trim();
+    const address = document.getElementById('buyerAddress').value.trim();
+    const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'contact';
+    const methodLabels = { card: '💳 線上刷卡', epay: '📱 電子支付', bank: '🏦 銀行匯款', contact: '客服對帳' };
+
+    const targetUrl = method === 'card' ? paymentConfig.cardUrl : (method === 'epay' ? paymentConfig.epayUrl : '');
+    if ((method === 'card' || method === 'epay') && !targetUrl) {
+        return alert(`管理員尚未設定「${methodLabels[method]}」的收款網址，請改選其他付款方式或聯繫客服！`);
+    }
+
+    const btn = document.getElementById('checkoutSubmitBtn');
+    btn.disabled = true; btn.textContent = "訂單建立與扣庫存中...";
+
     try {
         for (const item of cart) {
             const p = products.find(x => x.id === item.id);
@@ -390,16 +459,28 @@ window.submitOrder = async (e) => {
             }
         }
         await addDoc(collection(db, "orders"), {
-            buyerName: document.getElementById('buyerName').value,
-            buyerPhone: document.getElementById('buyerPhone').value,
-            buyerAddress: document.getElementById('buyerAddress').value,
+            buyerName: name,
+            buyerPhone: phone,
+            buyerAddress: address,
+            payMethod: methodLabels[method],
             items: cart,
             createdAt: serverTimestamp()
         });
-        alert("訂單已成功送出並完成庫存保留！接著可點擊綠色「前往線上付款」按鈕完成結帳。");
+
         cart = []; renderCart(); e.target.reset();
-        if (paymentConfig.url) window.open(paymentConfig.url, '_blank');
-    } catch (err) { alert("送出訂單失敗：" + err.message); }
+        renderPaymentOptions();
+
+        if (targetUrl) {
+            alert(`訂單已成立並保留庫存！即將跳轉至「${methodLabels[method]}」頁面...`);
+            window.location.href = targetUrl;
+        } else {
+            alert("訂單已成立並保留庫存！請依畫面顯示之匯款資訊轉帳並聯繫客服核帳。");
+        }
+    } catch (err) {
+        alert("送出訂單失敗：" + err.message);
+    } finally {
+        btn.disabled = false; handlePayMethodChange();
+    }
 };
 
 window.seedDefaultData = async () => {
@@ -442,6 +523,7 @@ function renderAdminOrders() {
                     <span class="font-bold text-slate-900 text-sm">${o.buyerName}</span>
                     <span class="text-xs text-slate-500">📞 ${o.buyerPhone}</span>
                     <span class="text-[11px] text-slate-400">${timeStr}</span>
+                    <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${o.payMethod || '未指定'}</span>
                 </div>
                 <div class="text-xs text-slate-600">📍 收件地址：${o.buyerAddress}</div>
                 <div class="pt-1">${itemsHtml}</div>
@@ -456,7 +538,6 @@ function renderAdminOrders() {
         </div>`;
     }).join('');
 }
-
 window.toggleOrderStatus = async (id, nextStatus) => {
     try { await updateDoc(doc(db, "orders", id), { orderStatus: nextStatus }); }
     catch (e) { alert("狀態更新失敗：" + e.message); }
