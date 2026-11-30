@@ -9,7 +9,16 @@
         s.src = "https://" + "://tailwindcss.com";
         document.head.appendChild(s);
     </script>
-    <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="style.css?v=5">
+    <style>
+        @media (max-width: 767px) {
+            section.h-\[360px\] { height: 320px !important; padding: 0.75rem 0 !important; overflow: hidden !important; }
+            .carousel-track { display: flex !important; justify-content: center !important; align-items: center !important; gap: 0.65rem !important; width: 100% !important; }
+            .carousel-card.center { flex: 0 0 50% !important; width: 50% !important; max-width: 50% !important; }
+            .carousel-card.side { flex: 0 0 30% !important; width: 30% !important; max-width: 30% !important; display: block !important; }
+            .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+        }
+    </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
