@@ -21,14 +21,16 @@
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
 
-            /* 3. 手機版輪播與頂部導覽列右上角並排（保留副標題） */
-            @media (max-width: 767px) {
-            header > div { flex-wrap: nowrap !important; padding: 0.45rem 0.6rem !important; gap: 0.35rem !important; }
-            header img { width: 38px !important; height: 38px !important; border-radius: 8px !important; }
-            header h1 { font-size: 0.9rem !important; line-height: 1.15; white-space: nowrap; }
-            header p { display: block !important; font-size: 0.58rem !important; line-height: 1.1; white-space: nowrap; }
-            header select { padding: 0.3rem 0.35rem !important; font-size: 0.68rem !important; }
-            #authBtn { padding: 0.3rem 0.5rem !important; font-size: 0.68rem !important; white-space: nowrap; }
+                   /* 3. 手機版頂部導覽列：縮小幣別選單，讓副標題完整顯示 */
+        @media (max-width: 767px) {
+            header > div { flex-wrap: nowrap !important; padding: 0.45rem 0.5rem !important; gap: 0.3rem !important; }
+            header > div > div:first-child { min-width: 0; flex: 1; } /* 讓左側標題區彈性伸展不擠壓右側 */
+            header img { width: 34px !important; height: 34px !important; border-radius: 7px !important; }
+            header h1 { font-size: 0.85rem !important; line-height: 1.15; }
+            header p { display: block !important; font-size: 0.58rem !important; line-height: 1.2; white-space: normal !important; }
+            header > div > div:last-child { flex-shrink: 0; gap: 0.25rem !important; }
+            header select { padding: 0.25rem 0.2rem !important; font-size: 0.62rem !important; max-width: 68px; }
+            #authBtn { padding: 0.25rem 0.45rem !important; font-size: 0.65rem !important; white-space: nowrap; }
 
             /* 輪播區塊維持置中對稱 */
             section.h-\[360px\] { height: 320px !important; padding: 0.75rem 0 !important; overflow: hidden !important; }
@@ -38,8 +40,6 @@
             .carousel-bg-blur { display: none !important; }
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
-
-
     </style>
 
 </head>
