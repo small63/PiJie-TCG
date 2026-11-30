@@ -5,15 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiJie TCG | 寶可夢卡牌全球批發採購平台</title>
     <link rel="stylesheet" href="style.css?v=6">
-    <style>
+        <style>
+        /* 1. 修復幣別下拉選單展開時「白底白字看不到」的問題 */
+        header select { background-color: #1e293b !important; color: #ffffff !important; }
+        header select option { background-color: #ffffff !important; color: #0f172a !important; font-weight: 600; }
+
+        /* 2. 電腦版輪播：三張等比例卡片均分切齊紅線，無任何多餘黑邊 */
+        @media (min-width: 768px) {
+            section.h-\[360px\] { max-width: 1280px !important; margin: 1.25rem auto 2.5rem auto !important; padding: 0 1rem !important; height: 420px !important; }
+            .carousel-track { display: flex !important; justify-content: space-between !important; align-items: center !important; gap: 1.25rem !important; width: 100% !important; height: 100% !important; }
+            .carousel-card.center { flex: 1 1 36% !important; height: 100% !important; }
+            .carousel-card.side { flex: 1 1 30% !important; height: 100% !important; opacity: 0.6 !important; }
+            .carousel-card.side:hover { opacity: 0.9 !important; }
+            .carousel-bg-blur { display: none !important; }
+            .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+        }
+
+        /* 3. 手機版輪播：中間主圖完美置中、左右對稱預覽 */
         @media (max-width: 767px) {
             section.h-\[360px\] { height: 320px !important; padding: 0.75rem 0 !important; overflow: hidden !important; }
             .carousel-track { display: flex !important; justify-content: center !important; align-items: center !important; gap: 0.65rem !important; width: 100% !important; }
             .carousel-card.center { flex: 0 0 50% !important; width: 50% !important; max-width: 50% !important; }
             .carousel-card.side { flex: 0 0 30% !important; width: 30% !important; max-width: 30% !important; display: block !important; }
+            .carousel-bg-blur { display: none !important; }
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
     </style>
+
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
