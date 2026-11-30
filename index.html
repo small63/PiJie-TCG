@@ -144,7 +144,11 @@
             font-weight: 700 !important;
             letter-spacing: 0.03em;
         }
-
+                /* 8. 前台多元付款單選卡片高對比樣式 */
+        #paymentMethodsContainer { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.6rem; }
+        #paymentMethodsContainer label { background-color: #020617 !important; color: #ffffff !important; border: 1px solid #475569 !important; padding: 0.75rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
+        #paymentMethodsContainer label:has(input:checked) { border-color: #f59e0b !important; background-color: #1e293b !important; color: #fbbf24 !important; }
+        #bankAccountDisplay { background-color: #020617 !important; color: #fde047 !important; border: 1px solid rgba(245, 158, 11, 0.5) !important; padding: 0.85rem; border-radius: 10px; margin-bottom: 1rem; font-size: 0.82rem; line-height: 1.5; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
@@ -254,12 +258,30 @@
             </form>
             <div id="adminBannerList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
         </div>
-                <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-6 shadow-sm">
-            <h3 class="text-lg font-bold text-emerald-900 mb-3">💳 結帳付款連結設定</h3>
-            <form onsubmit="savePaymentLink(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white p-4 rounded-lg border border-emerald-200">
-                <input type="url" id="paymentLinkInput" placeholder="貼上綠界 / 藍新 / LINE Pay 收款網址 (https://...)" required class="border rounded-lg px-3 py-2 text-sm md:col-span-4">
-                <input type="text" id="paymentNoteInput" placeholder="付款說明 (例: 匯款後請私訊官方LINE)" class="border rounded-lg px-3 py-2 text-sm md:col-span-1">
-                <button type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg px-4 py-2 text-sm transition">儲存付款設定</button>
+                      <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-emerald-900 mb-3">💳 付款方式啟用與收款設定</h3>
+            <form onsubmit="savePaymentLink(event)" class="space-y-3 bg-white p-4 rounded-lg border border-emerald-200 text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-2 items-center border-b pb-3">
+                    <label class="flex items-center gap-2 font-bold text-slate-800 md:col-span-2 cursor-pointer">
+                        <input type="checkbox" id="enableCard" class="w-4 h-4 accent-emerald-600"> 💳 啟用線上刷卡
+                    </label>
+                    <input type="url" id="cardUrlInput" placeholder="貼上刷卡收款連結 (https://...)" class="border rounded-lg px-3 py-2 md:col-span-4">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-2 items-center border-b pb-3">
+                    <label class="flex items-center gap-2 font-bold text-slate-800 md:col-span-2 cursor-pointer">
+                        <input type="checkbox" id="enableEpay" class="w-4 h-4 accent-emerald-600"> 📱 啟用電子支付 (LINE Pay / 街口)
+                    </label>
+                    <input type="url" id="epayUrlInput" placeholder="貼上電子支付收款連結 (https://...)" class="border rounded-lg px-3 py-2 md:col-span-4">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-2 items-center">
+                    <label class="flex items-center gap-2 font-bold text-slate-800 md:col-span-2 cursor-pointer">
+                        <input type="checkbox" id="enableBank" class="w-4 h-4 accent-emerald-600"> 🏦 啟用銀行匯款 / 轉帳
+                    </label>
+                    <input type="text" id="bankInfoInput" placeholder="填寫匯款資訊 (例: 銀行代碼 822 / 帳號 1234-5678-9012)" class="border rounded-lg px-3 py-2 md:col-span-4">
+                </div>
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg px-6 py-2.5 transition">儲存所有付款設定</button>
+                </div>
             </form>
         </div>
             <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-sm">
@@ -329,8 +351,15 @@
                     <input type="tel" id="buyerPhone" placeholder="聯絡電話 / LINE ID *" required class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none">
                 </div>
                 <input type="text" id="buyerAddress" placeholder="收件地址 / 超商取貨門市名稱 *" required class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-3.5 rounded-lg shadow-lg transition">確認送出訂單並扣庫存</button>
+                <div class="pt-2">
+                    <div class="text-xs font-bold text-amber-400 mb-2">選擇付款方式 *</div>
+                    <div id="paymentMethodsContainer" class="mb-3"></div>
+                    <div id="bankAccountDisplay" class="hidden"></div>
+                </div>
+                <button type="submit" id="checkoutSubmitBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-4 rounded-xl shadow-lg text-base transition">
+                    確認送出訂單並前往付款
+                </button>
+            </form>
                     <a id="directPayBtn" href="#cartSection" target="_blank" onclick="checkPayLink(event)" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-lg text-center shadow-lg transition flex items-center justify-center">💳 前往線上付款</a>
                 </div>
             </form>
