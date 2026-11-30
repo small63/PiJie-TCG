@@ -6,16 +6,20 @@
     <title>PiJie TCG | 寶可夢卡牌即時報價</title>
     <link rel="stylesheet" href="style.css?v=9">
     <style>
-        /* 1. 品牌主標題：不依賴外部字體，直接套用厚實立體字型＋金屬亮白質感 */
+               /* 1. 品牌主標題：動感斜體廣告字型＋白金漸層（呼應 Logo 動態感） */
         header h1 {
-            font-family: 'Arial Black', 'Impact', 'Segoe UI Black', sans-serif !important;
+            font-family: 'Arial Black', 'Impact', 'Trebuchet MS', sans-serif !important;
             font-weight: 900 !important;
-            letter-spacing: 0.06em !important;
+            font-style: italic !important;
+            transform: skewX(-8deg);
+            display: inline-block;
+            letter-spacing: 0.05em !important;
             background: linear-gradient(180deg, #ffffff 30%, #fbbf24 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
         }
+
 
         /* 2. 全裝置右側控制區：「管理」在上方低調顯示、「質感幣別選單」在下方 */
         header > div > div:last-child {
@@ -83,6 +87,25 @@
             .carousel-bg-blur { display: none !important; }
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
+        /* 5. 修復輪播分頁指示點（消除被全域 button 撐大的三個灰色橢圓陰影） */
+        #bannerDots {
+            position: absolute !important;
+            bottom: 14px !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            display: flex !important;
+            gap: 6px !important;
+            z-index: 30 !important;
+        }
+        #bannerDots button {
+            padding: 0 !important;
+            min-width: 0 !important;
+            height: 6px !important;
+            border-radius: 9999px !important;
+            border: none !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+        }
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
