@@ -21,8 +21,17 @@
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
 
-        /* 3. 手機版輪播：中間主圖完美置中、左右對稱預覽 */
+               /* 3. 手機版輪播與頂部導覽列右上角並排 */
         @media (max-width: 767px) {
+            /* 導覽列不換行，幣別與登入按鈕固定在右上角 */
+            header > div { flex-wrap: nowrap !important; padding: 0.5rem 0.65rem !important; gap: 0.35rem !important; }
+            header img { width: 40px !important; height: 40px !important; border-radius: 8px !important; }
+            header h1 { font-size: 0.95rem !important; line-height: 1.1; white-space: nowrap; }
+            header p { display: none !important; } /* 手機版隱藏副標題避免擠壓空間 */
+            header select { padding: 0.35rem 0.4rem !important; font-size: 0.72rem !important; }
+            #authBtn { padding: 0.35rem 0.6rem !important; font-size: 0.72rem !important; white-space: nowrap; }
+
+            /* 輪播區塊維持置中對稱 */
             section.h-\[360px\] { height: 320px !important; padding: 0.75rem 0 !important; overflow: hidden !important; }
             .carousel-track { display: flex !important; justify-content: center !important; align-items: center !important; gap: 0.65rem !important; width: 100% !important; }
             .carousel-card.center { flex: 0 0 50% !important; width: 50% !important; max-width: 50% !important; }
@@ -30,6 +39,7 @@
             .carousel-bg-blur { display: none !important; }
             .carousel-main-img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
         }
+
     </style>
 
 </head>
