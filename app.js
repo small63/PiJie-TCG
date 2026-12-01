@@ -310,25 +310,25 @@ window.submitOrder = async (e) => {
         }
         await addDoc(ordersCol, { buyerName: name, buyerPhone: phone, buyerAddress: address, payMethod: methodLabels[method], items: cart, createdAt: serverTimestamp() });
 
-        // 組合傳送給賣家 LINE 的完整訂單明細
         const totalTWD = cart.reduce((sum, i) => sum + (i.priceTWD * i.qty), 0);
         const itemLines = cart.map(i => `▪ ${i.name} × ${i.qty}`).join('\n');
-        const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}`;
+        const payLinkNote = targetUrl ? `\n付款連結：${targetUrl}` : '';
+        const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}${payLinkNote}`;
         const rawLineId = (paymentConfig.lineId || '').trim();
         const lineUrl = rawLineId ? `https://line.me{rawLineId.startsWith('@') ? rawLineId : '@' + rawLineId}/?${encodeURIComponent(msgText)}` : '';
 
         cart = []; renderCart(); e.target.reset(); renderPaymentOptions();
 
-        if (targetUrl) {
-            if (lineUrl) window.open(lineUrl, '_blank');
-            alert(`訂單已成立！系統已為您開啟 LINE 通知賣家，接著將前往「${methodLabels[method]}」頁面...`);
-            window.location.href = targetUrl;
-        } else if (lineUrl) {
-            alert("訂單已成立並保留庫存！即將開啟 LINE 將訂單明細傳送給賣家核帳...");
+        if (lineUrl) {
+            alert("訂單已成立並保留庫存！即將開啟 LINE 將訂單明細傳送給賣家...");
             window.location.href = lineUrl;
+        } else if (targetUrl) {
+            alert(`訂單已成立！即將前往「${methodLabels[method]}」頁面...`);
+            window.location.href = targetUrl;
         } else {
             alert("訂單已成立並保留庫存！請依畫面顯示之匯款資訊轉帳並聯繫客服核帳。");
         }
+
     } catch (err) { alert("送出訂單失敗：" + err.message); } finally { btn.disabled = false; handlePayMethodChange(); }
 };
 function renderAdminOrders() {
