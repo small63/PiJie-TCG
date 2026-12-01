@@ -29,10 +29,17 @@ let currentCurrency = { code: 'TWD', rate: 1, symbol: 'NT$' };
 let paymentConfig = { enableCard: true, cardUrl: "", enableEpay: false, epayUrl: "", enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號", lineId: "" };
 onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
-    const panel = document.getElementById('adminPanel');
-    const authBtn = document.getElementById('authBtn');
-    if (panel) panel.classList.toggle('hidden', !isAdmin);
-    if (authBtn) authBtn.textContent = isAdmin ? '登出' : '管理';
+    const isAdminPage = !!document.getElementById('adminLoginScreen');
+
+    if (isAdminPage) {
+        // 獨立後台頁面 (admin.html)：未登入顯示登入框，已登入顯示管理面板
+        document.getElementById('adminLoginScreen').classList.toggle('hidden', isAdmin);
+        document.getElementById('adminPanel')?.classList.toggle('hidden', !isAdmin);
+        document.getElementById('adminLogoutBtn')?.classList.toggle('hidden', !isAdmin);
+    } else {
+        // 前台頁面 (index.html)：永遠保持純淨前台模式，不顯示管理編輯框
+        isAdmin = false;
+    }
     renderProducts();
 });
 onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snap) => {
@@ -73,12 +80,15 @@ onSnapshot(query(ordersCol, orderBy("createdAt", "desc")), (snap) => {
     renderAdminOrders();
 });
 
-window.handleAuthClick = () => isAdmin ? signOut(auth) : document.getElementById('loginModal').classList.remove('hidden');
-window.closeLoginModal = () => document.getElementById('loginModal').classList.add('hidden');
+window.handleAuthClick = () => isAdmin ? signOut(auth) : document.getElementById('loginModal')?.classList.remove('hidden');
+window.closeLoginModal = () => document.getElementById('loginModal')?.classList.add('hidden');
 window.submitLogin = async (e) => {
     e.preventDefault();
-    try { await signInWithEmailAndPassword(auth, document.getElementById('adminEmail').value, document.getElementById('adminPassword').value); closeLoginModal(); e.target.reset(); }
-    catch (err) { alert("登入失敗：" + err.message); }
+    try {
+        await signInWithEmailAndPassword(auth, document.getElementById('adminEmail').value, document.getElementById('adminPassword').value);
+        closeLoginModal();
+        e.target.reset();
+    } catch (err) { alert("登入失敗：" + err.message); }
 };
 function renderBanners() {
     const container = document.getElementById('bannerContainer');
