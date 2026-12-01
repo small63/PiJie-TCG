@@ -219,6 +219,44 @@
             background-color: #cbd5e1 !important;
             color: #1e293b !important;
         }
+                /* 12. 後台三區表單按鈕全部推到最右側，與「+ 新增輪播」垂直完美切齊 */
+        @media (min-width: 768px) {
+            /* 1. 寶可夢卡牌上架控制台：檔案選擇靠左，+ 雲端上架推到最右 */
+            #addProductForm > div:has(#newImage) {
+                grid-column: 1 / 5 !important;
+            }
+            #addBtn {
+                grid-column: 6 / 7 !important;
+                justify-self: end !important;
+                width: 100% !important;
+            }
+
+            /* 2. 活動文字跑馬燈設定：輸入框自動撐滿中間，儲存公告推到最右 */
+            #adminPanel form[onsubmit="saveMarqueeSetting(event)"] {
+                display: flex !important;
+                align-items: center !important;
+                gap: 0.75rem !important;
+            }
+            #adminPanel form[onsubmit="saveMarqueeSetting(event)"] label {
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+            }
+            #marqueeTextInput {
+                flex: 1 1 auto !important;
+                width: 100% !important;
+            }
+            #adminPanel form[onsubmit="saveMarqueeSetting(event)"] button[type="submit"] {
+                width: 155px !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* 3. 統一三個主操作按鈕寬度，上下垂直完全切齊 */
+            #addBtn, #addBannerBtn {
+                width: 155px !important;
+                justify-self: end !important;
+            }
+        }
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
