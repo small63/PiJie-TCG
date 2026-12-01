@@ -149,6 +149,25 @@
         #paymentMethodsContainer label { background-color: #020617 !important; color: #ffffff !important; border: 1px solid #475569 !important; padding: 0.75rem; border-radius: 10px; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
         #paymentMethodsContainer label:has(input:checked) { border-color: #f59e0b !important; background-color: #1e293b !important; color: #fbbf24 !important; }
         #bankAccountDisplay { background-color: #020617 !important; color: #fde047 !important; border: 1px solid rgba(245, 158, 11, 0.5) !important; padding: 0.85rem; border-radius: 10px; margin-bottom: 1rem; font-size: 0.82rem; line-height: 1.5; }
+            /* 9. 修復後台「儲存所有付款設定」按鈕白底白字問題＋加寬輸入框 */
+        #adminPanel form[onsubmit="savePaymentLink(event)"] button[type="submit"] {
+            background-color: #047857 !important; /* 深翡翠綠底色 */
+            color: #ffffff !important;            /* 高對比純白粗體字 */
+            font-weight: 800 !important;
+            padding: 0.6rem 1.5rem !important;
+            border-radius: 8px !important;
+            border: none !important;
+            box-shadow: 0 2px 6px rgba(4, 120, 87, 0.35);
+            cursor: pointer;
+        }
+        #adminPanel form[onsubmit="savePaymentLink(event)"] button[type="submit"]:hover {
+            background-color: #059669 !important;
+        }
+        #adminPanel form[onsubmit="savePaymentLink(event)"] input[type="url"],
+        #adminPanel form[onsubmit="savePaymentLink(event)"] input[type="text"] {
+            width: 100% !important;
+            min-width: 260px;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
