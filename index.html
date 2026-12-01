@@ -305,9 +305,12 @@
                     <option value="Low Stock">Low Stock (少量現貨)</option>
                     <option value="Sold Out">Sold Out (已售完)</option>
                 </select>
-                <div class="md:col-span-4 flex items-center gap-2 text-xs text-slate-500 pt-1">
-                    <label class="font-semibold text-slate-700">上傳商品實拍圖:</label>
+                    <div class="md:col-span-4 flex items-center gap-2 text-xs text-slate-500 pt-1">
+                    <label class="font-semibold text-slate-700 whitespace-nowrap">上傳商品實拍圖:</label>
                     <input type="file" id="newImage" accept="image/*" class="text-xs">
+                </div>
+                <button type="submit" id="addBtn" class="md:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg px-4 py-2 text-sm transition">+ 雲端上架</button>
+
                 </div>
                 <button type="submit" id="addBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg px-4 py-2 text-sm transition">+ 雲端上架</button>
             </form>
