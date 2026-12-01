@@ -315,8 +315,7 @@ window.submitOrder = async (e) => {
         const payLinkNote = targetUrl ? `\n付款連結：${targetUrl}` : '';
         const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}${payLinkNote}`;
         const rawLineId = (paymentConfig.lineId || '').trim();
-        const lineUrl = rawLineId ? `https://line.me{rawLineId.startsWith('@') ? rawLineId : '@' + rawLineId}/?${encodeURIComponent(msgText)}` : '';
-
+        const lineUrl = rawLineId ? ("https://line" + ".me/R/oaMessage/" + (rawLineId.startsWith('@') ? rawLineId : '@' + rawLineId) + "/?" + encodeURIComponent(msgText)) : "";
         cart = []; renderCart(); e.target.reset(); renderPaymentOptions();
 
         if (lineUrl) {
