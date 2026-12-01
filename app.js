@@ -26,8 +26,7 @@ let products = [], banners = [], orders = [], cart = [];
 let currentBannerIdx = 0, bannerTimer = null, currentCategory = 'All', isAdmin = false, currentPage = 1;
 const itemsPerPage = 12;
 let currentCurrency = { code: 'TWD', rate: 1, symbol: 'NT$' };
-let paymentConfig = { enableCard: true, cardUrl: "", enableEpay: false, epayUrl: "", enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號" };
-
+let paymentConfig = { enableCard: true, cardUrl: "", enableEpay: false, epayUrl: "", enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號", lineId: "" };
 onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
     const panel = document.getElementById('adminPanel');
@@ -35,13 +34,6 @@ onAuthStateChanged(auth, (user) => {
     if (panel) panel.classList.toggle('hidden', !isAdmin);
     if (authBtn) authBtn.textContent = isAdmin ? '登出' : '管理';
     renderProducts();
-});
-
-onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snap) => {
-    const loader = document.getElementById('loadingIndicator');
-    if (loader) loader.classList.add('hidden');
-    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderCategories(); renderProducts();
 });
 
 onSnapshot(query(bannersCol, orderBy("createdAt", "desc")), (snap) => {
@@ -56,6 +48,7 @@ onSnapshot(settingsDoc, (snap) => {
         setVal('enableCard', paymentConfig.enableCard, true); setVal('cardUrlInput', paymentConfig.cardUrl);
         setVal('enableEpay', paymentConfig.enableEpay, true); setVal('epayUrlInput', paymentConfig.epayUrl);
         setVal('enableBank', paymentConfig.enableBank, true); setVal('bankInfoInput', paymentConfig.bankInfo);
+        setVal('lineIdInput', paymentConfig.lineId);
     }
     renderPaymentOptions();
 });
@@ -226,11 +219,18 @@ window.saveMarqueeSetting = async (e) => {
 window.savePaymentLink = async (e) => {
     e.preventDefault();
     try {
-        await setDoc(settingsDoc, { enableCard: document.getElementById('enableCard').checked, cardUrl: document.getElementById('cardUrlInput').value.trim(), enableEpay: document.getElementById('enableEpay').checked, epayUrl: document.getElementById('epayUrlInput').value.trim(), enableBank: document.getElementById('enableBank').checked, bankInfo: document.getElementById('bankInfoInput').value.trim() });
-        alert("付款方式設定已儲存並即時同步至前台！");
+        await setDoc(settingsDoc, {
+            enableCard: document.getElementById('enableCard').checked,
+            cardUrl: document.getElementById('cardUrlInput').value.trim(),
+            enableEpay: document.getElementById('enableEpay').checked,
+            epayUrl: document.getElementById('epayUrlInput').value.trim(),
+            enableBank: document.getElementById('enableBank').checked,
+            bankInfo: document.getElementById('bankInfoInput').value.trim(),
+            lineId: document.getElementById('lineIdInput').value.trim()
+        });
+        alert("付款方式與官方 LINE 設定已儲存！");
     } catch (err) { alert("儲存失敗：" + err.message); }
 };
-
 function renderPaymentOptions() {
     const box = document.getElementById('paymentMethodsContainer'); if (!box) return;
     const opts = [];
@@ -288,7 +288,6 @@ function renderCart() {
     }).join('');
     totalEl.textContent = `${currentCurrency.symbol} ${(totalTWD * currentCurrency.rate).toLocaleString(undefined, { maximumFractionDigits: currentCurrency.code === 'USD' ? 2 : 0 })}`;
 }
-
 window.submitOrder = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return alert("購物車是空的，請先加入商品！");
@@ -305,12 +304,28 @@ window.submitOrder = async (e) => {
             if (p) { const newStock = Math.max(0, (p.stock ?? 0) - item.qty); await updateDoc(doc(db, "products", p.id), { stock: newStock, status: newStock === 0 ? "Sold Out" : p.status }); }
         }
         await addDoc(ordersCol, { buyerName: name, buyerPhone: phone, buyerAddress: address, payMethod: methodLabels[method], items: cart, createdAt: serverTimestamp() });
+
+        // 組合傳送給賣家 LINE 的完整訂單明細
+        const totalTWD = cart.reduce((sum, i) => sum + (i.priceTWD * i.qty), 0);
+        const itemLines = cart.map(i => `▪ ${i.name} × ${i.qty}`).join('\n');
+        const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}`;
+        const rawLineId = (paymentConfig.lineId || '').trim();
+        const lineUrl = rawLineId ? `https://line.me{rawLineId.startsWith('@') ? rawLineId : '@' + rawLineId}/?${encodeURIComponent(msgText)}` : '';
+
         cart = []; renderCart(); e.target.reset(); renderPaymentOptions();
-        if (targetUrl) { alert(`訂單已成立並保留庫存！即將跳轉至「${methodLabels[method]}」頁面...`); window.location.href = targetUrl; }
-        else alert("訂單已成立並保留庫存！請依畫面顯示之匯款資訊轉帳並聯繫客服核帳。");
+
+        if (targetUrl) {
+            if (lineUrl) window.open(lineUrl, '_blank');
+            alert(`訂單已成立！系統已為您開啟 LINE 通知賣家，接著將前往「${methodLabels[method]}」頁面...`);
+            window.location.href = targetUrl;
+        } else if (lineUrl) {
+            alert("訂單已成立並保留庫存！即將開啟 LINE 將訂單明細傳送給賣家核帳...");
+            window.location.href = lineUrl;
+        } else {
+            alert("訂單已成立並保留庫存！請依畫面顯示之匯款資訊轉帳並聯繫客服核帳。");
+        }
     } catch (err) { alert("送出訂單失敗：" + err.message); } finally { btn.disabled = false; handlePayMethodChange(); }
 };
-
 function renderAdminOrders() {
     const listEl = document.getElementById('adminOrderList'), badge = document.getElementById('orderCountBadge');
     if (!listEl) return;
