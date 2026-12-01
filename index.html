@@ -168,6 +168,29 @@
             width: 100% !important;
             min-width: 260px;
         }
+                /* 10. 修復購物車數量加減 (+ / -) 按鈕白底白字問題 */
+        #cartItemsContainer button {
+            background-color: #334155 !important; /* 深藍灰底色 */
+            color: #ffffff !important;            /* 高對比純白粗體符號 */
+            border: 1px solid #64748b !important;
+            width: 30px !important;
+            height: 30px !important;
+            padding: 0 !important;
+            border-radius: 6px !important;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            cursor: pointer;
+        }
+        #cartItemsContainer button:hover {
+            background-color: #f59e0b !important; /* 滑鼠移過去變亮琥珀金 */
+            color: #020617 !important;
+            border-color: #f59e0b !important;
+        }
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
