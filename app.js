@@ -35,7 +35,12 @@ onAuthStateChanged(auth, (user) => {
     if (authBtn) authBtn.textContent = isAdmin ? '登出' : '管理';
     renderProducts();
 });
-
+onSnapshot(query(productsCol, orderBy("createdAt", "desc")), (snap) => {
+    const loader = document.getElementById('loadingIndicator');
+    if (loader) loader.classList.add('hidden');
+    products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderCategories(); renderProducts();
+});
 onSnapshot(query(bannersCol, orderBy("createdAt", "desc")), (snap) => {
     banners = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     renderBanners(); renderAdminBanners();
