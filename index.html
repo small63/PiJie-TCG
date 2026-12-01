@@ -190,7 +190,35 @@
             color: #020617 !important;
             border-color: #f59e0b !important;
         }
-
+                /* 11. 修復後台按鈕配色與高度（消除白底白字與 +雲端上架 過高問題） */
+        #addBtn {
+            height: 40px !important;
+            padding: 0 1.25rem !important;
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            white-space: nowrap !important;
+        }
+        #addProductForm label { white-space: nowrap !important; }
+        #adminPanel form[onsubmit="saveMarqueeSetting(event)"] button[type="submit"] {
+            background-color: #d97706 !important; /* 亮琥珀橘底色 */
+            color: #ffffff !important;            /* 純白粗體字 */
+            font-weight: 800 !important;
+            padding: 0.5rem 1.25rem !important;
+            border-radius: 8px !important;
+            border: none !important;
+            white-space: nowrap !important;
+            cursor: pointer;
+        }
+        #adminOrderList button.bg-emerald-600 {
+            background-color: #059669 !important; /* 翡翠綠底色 */
+            color: #ffffff !important;            /* 純白粗體字 */
+            font-weight: 800 !important;
+            border: none !important;
+        }
+        #adminOrderList button.bg-slate-200 {
+            background-color: #cbd5e1 !important;
+            color: #1e293b !important;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
@@ -260,7 +288,6 @@
         <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-sm">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <h3 class="text-lg font-bold text-amber-900">🃏 寶可夢卡牌上架控制台</h3>
-                <button onclick="seedDefaultData()" class="text-xs bg-white border border-amber-300 text-amber-800 px-3 py-1 rounded-lg hover:bg-amber-100 transition">+ 匯入範例卡牌</button>
             </div>
             <form id="addProductForm" onsubmit="addProduct(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white p-4 rounded-lg border border-amber-200">
                 <input type="text" id="newName" placeholder="商品名稱 (例: 日版 151 原箱)" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2">
@@ -278,7 +305,7 @@
                     <option value="Low Stock">Low Stock (少量現貨)</option>
                     <option value="Sold Out">Sold Out (已售完)</option>
                 </select>
-                <div class="md:col-span-5 flex items-center gap-2 text-xs text-slate-500 pt-1">
+                <div class="md:col-span-4 flex items-center gap-2 text-xs text-slate-500 pt-1">
                     <label class="font-semibold text-slate-700">上傳商品實拍圖:</label>
                     <input type="file" id="newImage" accept="image/*" class="text-xs">
                 </div>
