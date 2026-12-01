@@ -313,23 +313,46 @@ window.submitOrder = async (e) => {
         const totalTWD = cart.reduce((sum, i) => sum + (i.priceTWD * i.qty), 0);
         const itemLines = cart.map(i => `▪ ${i.name} × ${i.qty}`).join('\n');
         const payLinkNote = targetUrl ? `\n付款連結：${targetUrl}` : '';
-        const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}${payLinkNote}`;
         const rawLineId = (paymentConfig.lineId || '').trim();
-        const lineUrl = rawLineId ? ("https://line" + ".me/R/oaMessage/" + (rawLineId.startsWith('@') ? rawLineId : '@' + rawLineId) + "/?" + encodeURIComponent(msgText)) : "";
+        const sellerNote = rawLineId ? `\n賣家 LINE ID：${rawLineId}` : '';
+        const msgText = `【PiJie TCG 新訂單通知】\n買家：${name}\n電話/LINE：${phone}\n地址：${address}\n付款方式：${methodLabels[method]}\n--- 訂購明細 ---\n${itemLines}\n總金額：NT$ ${totalTWD.toLocaleString()}${payLinkNote}`;
+
+        // 自動複製訂單明細到剪貼簿（電腦版、手機版皆通用）
+        try { await navigator.clipboard.writeText(msgText); } catch (_) {}
+
         cart = []; renderCart(); e.target.reset(); renderPaymentOptions();
 
-        if (lineUrl) {
-            alert("訂單已成立並保留庫存！即將開啟 LINE 將訂單明細傳送給賣家...");
-            window.location.href = lineUrl;
-        } else if (targetUrl) {
-            alert(`訂單已成立！即將前往「${methodLabels[method]}」頁面...`);
-            window.location.href = targetUrl;
-        } else {
-            alert("訂單已成立並保留庫存！請依畫面顯示之匯款資訊轉帳並聯繫客服核帳。");
-        }
-
+        // 顯示訂單完成與一鍵傳 LINE 提示框
+        showOrderDoneModal(msgText, rawLineId, targetUrl, methodLabels[method]);
     } catch (err) { alert("送出訂單失敗：" + err.message); } finally { btn.disabled = false; handlePayMethodChange(); }
 };
+function showOrderDoneModal(msgText, lineId, targetUrl, methodLabel) {
+    document.getElementById('orderDoneModal')?.remove();
+    const cleanId = (lineId || '').trim();
+    const addFriendUrl = cleanId ? ("https://line" + ".me/ti/p/~" + encodeURIComponent(cleanId)) : "";
+    const shareLineUrl = "https://line" + ".me/R/share?text=" + encodeURIComponent(msgText);
+
+    const modal = document.createElement('div');
+    modal.id = 'orderDoneModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;';
+    modal.innerHTML = `
+        <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:16px;max-width:460px;width:100%;padding:1.5rem;color:#fff;box-shadow:0 20px 40px rgba(0,0,0,0.6);">
+            <h3 style="font-size:1.2rem;font-weight:900;color:#fbbf24;margin-bottom:0.5rem;">✅ 訂單已成立並為您保留庫存！</h3>
+            <p style="font-size:0.84rem;color:#cbd5e1;line-height:1.55;margin-bottom:0.75rem;">
+                系統已為您<b style="color:#fbbf24;">自動複製完整訂單明細</b>！<br>
+                ⚠️ <b>首次購買請先加入賣家好友</b>（ID：<b style="color:#38bdf8;">${cleanId || '官方客服'}</b>），再於聊天室按 <kbd style="background:#334155;color:#fbbf24;padding:2px 6px;border-radius:4px;font-weight:800;">Ctrl + V</kbd> 或貼上傳送核帳：
+            </p>
+            <textarea id="orderSummaryCopyBox" readonly style="width:100%;height:130px;background:#020617;color:#fde047;border:1px solid #475569;border-radius:8px;padding:0.65rem;font-size:0.78rem;margin-bottom:0.85rem;resize:none;">${msgText}</textarea>
+            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                ${addFriendUrl ? `<a href="${addFriendUrl}" target="_blank" style="background:#0284c7;color:#ffffff;font-weight:800;padding:0.7rem;border-radius:8px;text-align:center;text-decoration:none;">➕ 步驟 1：一鍵加入賣家 LINE 好友 (${cleanId})</a>` : ''}
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('orderSummaryCopyBox').value);alert('✅ 已複製訂單明細！請切換到 LINE 聊天室，按 Ctrl + V 貼上傳送給賣家。')" style="background:#f59e0b;color:#020617;font-weight:800;padding:0.7rem;border-radius:8px;border:none;cursor:pointer;">📋 步驟 2：複製明細（電腦版 LINE 按 Ctrl + V 貼上）</button>
+                <a href="${shareLineUrl}" target="_blank" style="background:#06c755;color:#ffffff;font-weight:800;padding:0.7rem;border-radius:8px;text-align:center;text-decoration:none;">💬 手機版：一鍵開啟 LINE 選擇賣家傳送</a>
+                ${targetUrl ? `<a href="${targetUrl}" target="_blank" style="background:#047857;color:#ffffff;font-weight:800;padding:0.7rem;border-radius:8px;text-align:center;text-decoration:none;">💳 前往「${methodLabel}」付款頁面</a>` : ''}
+                <button type="button" onclick="document.getElementById('orderDoneModal').remove()" style="background:#334155;color:#cbd5e1;font-weight:600;padding:0.55rem;border-radius:8px;border:none;cursor:pointer;margin-top:0.25rem;">關閉視窗</button>
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+}
 function renderAdminOrders() {
     const listEl = document.getElementById('adminOrderList'), badge = document.getElementById('orderCountBadge');
     if (!listEl) return;
