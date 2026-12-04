@@ -143,6 +143,22 @@ window.changeCurrency = () => {
 };
 
 window.handleFilterChange = () => { currentPage = 1; renderProducts(); };
+window.selectCategory = (cat) => { currentCategory = cat; currentPage = 1; renderCategories(); renderProducts(); };
+
+function renderAdminBanners() {
+    const el = document.getElementById('adminBannerList');
+    if (el) el.innerHTML = banners.map(b => `<div class="bg-white p-2.5 rounded-lg border border-blue-200 flex items-center justify-between gap-2"><div class="flex items-center gap-2 overflow-hidden"><img src="${b.image}" class="w-12 h-8 object-cover rounded shrink-0"><div class="truncate"><div class="text-xs font-bold text-slate-800 truncate">${b.title}</div><div class="text-[10px] text-slate-400 truncate">${b.tag}</div></div></div><button onclick="deleteBanner('${b.id}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded shrink-0">刪除</button></div>`).join('');
+}
+
+window.addBanner = async (e) => {
+    e.preventDefault(); const btn = document.getElementById('addBannerBtn'); btn.disabled = true; btn.textContent = "上傳中...";
+    let img = "logo.png"; const f = document.getElementById('bannerImage').files.item(0); if (f) img = await compressImage(f, 900);
+    try { await addDoc(bannersCol, { tag: document.getElementById('bannerTag').value, title: document.getElementById('bannerTitle').value, desc: document.getElementById('bannerDesc').value, image: img, createdAt: serverTimestamp() }); e.target.reset(); }
+    catch (err) { alert("新增輪播失敗：" + err.message); } finally { btn.disabled = false; btn.textContent = "+ 新增輪播"; }
+};
+
+window.deleteBanner = async (id) => { if (confirm('確定刪除此則輪播消息？')) await deleteDoc(doc(db, "banners", id)); };
+
 window.selectMainCategory = (mCat) => { currentMainCategory = mCat; currentCategory = 'All'; currentPage = 1; renderCategories(); renderProducts(); };
 
 function renderCategories() {
