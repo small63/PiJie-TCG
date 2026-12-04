@@ -142,7 +142,7 @@ function renderCategories() {
     const tabs = document.getElementById('categoryTabs');
     if (tabs) tabs.innerHTML = cats.map(c => `<button onclick="selectCategory('${c}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${currentCategory === c ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c === 'All' ? '全部卡牌' : c}</button>`).join('');
 }
-
+function getStatusBadgeClass(s) { return { 'On Sale': 'badge-onsale', 'Low Stock': 'badge-lowstock', 'Sold Out': 'badge-soldout' }[s] || 'badge-preorder'; }
 function getStatusLabel(s) {
     return { 'On Sale': '現貨熱賣', 'Pre-order': '新品預購', 'Low Stock': '少量現貨', 'Sold Out': '已售完' }[s] || s;
 }
