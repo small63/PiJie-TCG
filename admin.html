@@ -72,6 +72,15 @@
                 <div class="text-center py-6 text-slate-400 text-sm bg-white rounded-lg border border-purple-200">目前尚無客戶訂單</div>
             </div>
         </div>
+                <!-- 🏷️ 主分類管理（可隨時新增/刪除 寶可夢卡牌、娃娃玩偶、公仔模型等分類） -->
+        <div class="bg-sky-50 border-2 border-sky-400 rounded-xl p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-sky-900 mb-3">🏷️ 館別主分類管理（同步顯示於前台紅框區與上架選單）</h3>
+            <form onsubmit="addCategory(event)" class="flex flex-wrap gap-2 bg-white p-3.5 rounded-lg border border-sky-200 mb-3">
+                <input type="text" id="newCategoryName" placeholder="輸入新分類名稱 (例: 娃娃玩偶、公仔模型、盲盒)" required class="flex-1 min-w-[200px] border rounded-lg px-3 py-2 text-sm">
+                <button type="submit" style="background-color:#0369a1 !important;color:#fff !important;font-weight:800;padding:0.5rem 1.25rem;border-radius:8px;border:none;cursor:pointer;">+ 新增分類</button>
+            </form>
+            <div id="adminCategoryList" class="flex flex-wrap gap-2"></div>
+        </div>
 
         <!-- 2. 寶可夢卡牌上架控制台 -->
         <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-sm">
