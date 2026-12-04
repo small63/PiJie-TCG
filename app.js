@@ -224,12 +224,12 @@ function renderProducts() {
     if (currentPage > totalPages) currentPage = totalPages;
     const pageItems = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
-    grid.innerHTML = pageItems.map(p => {
+      grid.innerHTML = pageItems.map(p => {
         const stock = p.stock ?? 0, isOut = stock <= 0 || p.status === 'Sold Out';
         const price = (p.priceTWD * currentCurrency.rate).toLocaleString(undefined, { minimumFractionDigits: currentCurrency.code === 'USD' ? 2 : 0, maximumFractionDigits: currentCurrency.code === 'USD' ? 2 : 0 });
         const imgOverlay = isAdmin ? `<label class="absolute inset-0 bg-black/65 flex flex-col items-center justify-center text-white cursor-pointer opacity-90 hover:opacity-100 transition"><span class="text-sm font-bold mb-1">📷 更換照片</span><input type="file" accept="image/*" class="hidden" onchange="updateImage('${p.id}', event)"></label>` : '';
         const titleHtml = isAdmin ? `<input type="text" value="${p.name}" onchange="updateField('${p.id}', 'name', this.value)" class="w-full font-bold text-slate-800 border-b border-amber-400 focus:outline-none mb-2 bg-amber-50/60 px-1 py-0.5 rounded">` : `<h3 class="font-bold text-slate-800 text-base mb-2 line-clamp-2 group-hover:text-amber-600 transition-colors">${p.name}</h3>`;
-                const mList = [...new Set(['寶可夢', ...categories.filter(c => (c.type || 'main') === 'main').map(c => c.name), ...products.map(x => x.mainCategory).filter(Boolean)])];
+        const mList = [...new Set(['寶可夢', ...categories.filter(c => (c.type || 'main') === 'main').map(c => c.name), ...products.map(x => x.mainCategory).filter(Boolean)])];
         const sList = [...new Set(['原箱/盒裝', '單卡', '鑑定卡', '週邊配件', ...categories.filter(c => c.type === 'sub').map(c => c.name), ...products.map(x => x.category).filter(Boolean)])];
         const curMain = p.mainCategory || '綜合館';
 
@@ -241,6 +241,7 @@ function renderProducts() {
             <div class="flex items-center justify-between text-xs"><span class="text-slate-500">狀態:</span><select onchange="updateField('${p.id}', 'status', this.value)" class="border border-amber-400 rounded px-1 py-0.5 bg-amber-50"><option value="On Sale" ${p.status === 'On Sale' ? 'selected' : ''}>現貨熱賣</option><option value="Pre-order" ${p.status === 'Pre-order' ? 'selected' : ''}>新品預購</option><option value="Low Stock" ${p.status === 'Low Stock' ? 'selected' : ''}>少量現貨</option><option value="Sold Out" ${p.status === 'Sold Out' ? 'selected' : ''}>已售完</option></select></div>
             <button onclick="deleteProduct('${p.id}')" class="w-full mt-2 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold py-1.5 rounded-lg transition">刪除商品</button>
         </div>`;
+
         const clientControls = `<div class="flex items-baseline justify-between mb-3.5"><span class="text-xs text-slate-400">批發單價</span><span class="text-xl font-extrabold text-slate-900">${currentCurrency.symbol} ${price}</span></div><button ${isOut ? 'disabled' : `onclick="addToCart('${p.id}')"`} class="w-full ${isOut ? 'bg-slate-300 text-slate-500 cursor-not-allowed' : 'bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white'} text-xs font-bold py-2.5 rounded-lg transition shadow-sm">${isOut ? '已售完 (庫存 0)' : '+ 加入購物車'}</button>`;
 
         return `<div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group"><div class="relative aspect-square bg-slate-100 overflow-hidden"><img src="${p.image}" alt="${p.name}" onclick="openLightbox('${p.image}', '${p.name.replace(/'/g, "\\'")}')" class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-500"><span class="absolute top-3 left-3 px-2.5 py-1 rounded-md text-xs font-bold shadow-sm ${getStatusBadgeClass(p.status)}">${getStatusLabel(p.status)}</span>${imgOverlay}</div><div class="p-5 flex-1 flex flex-col justify-between"><div><div class="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1.5"><span>${p.category}</span><span class="px-2 py-0.5 rounded font-bold ${isOut ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-700'}">庫存: ${stock}</span></div>${titleHtml}</div><div class="mt-4 pt-3.5 border-t border-slate-100">${isAdmin ? adminControls : clientControls}</div></div></div>`;
