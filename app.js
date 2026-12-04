@@ -461,31 +461,3 @@ window.seedDefaultData = async () => {
 
 window.openLightbox = (src, title) => { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxTitle').textContent = title; document.getElementById('imageLightbox').classList.remove('hidden'); };
 window.closeLightbox = () => document.getElementById('imageLightbox').classList.add('hidden');
-function renderAdminCategories() {
-    const el = document.getElementById('adminCategoryList');
-    if (!el) return;
-    if (categories.length === 0) {
-        el.innerHTML = `<span class="text-xs text-slate-400">目前顯示系統預設分類（原箱/盒裝、單卡、鑑定卡、週邊配件），上方輸入「娃娃玩偶、公仔模型」按新增即可同步到前台紅框處。</span>`;
-        return;
-    }
-    el.innerHTML = categories.map(c => `
-        <span class="inline-flex items-center gap-1.5 bg-white border border-sky-300 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-            <span>🏷️ ${c.name}</span>
-            <button type="button" onclick="deleteCategory('${c.id}')" style="color:#dc2626;font-weight:900;background:none;border:none;padding:0 4px;cursor:pointer;" title="刪除此分類">✕</button>
-        </span>`).join('');
-}
-
-window.addCategory = async (e) => {
-    e.preventDefault();
-    const input = document.getElementById('newCategoryName');
-    const name = input.value.trim();
-    if (!name) return;
-    try { await addDoc(categoriesCol, { name, createdAt: serverTimestamp() }); input.value = ""; }
-    catch (err) { alert("新增分類失敗：" + err.message); }
-};
-
-window.deleteCategory = async (id) => {
-    if (confirm("確定刪除此自訂分類？（注意：若該分類下仍有已上架商品，請先將商品刪除或修改分類）")) {
-        await deleteDoc(doc(db, "categories", id));
-    }
-};
