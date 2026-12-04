@@ -27,6 +27,8 @@ let currentBannerIdx = 0, bannerTimer = null, currentCategory = 'All', isAdmin =
 const itemsPerPage = 12;
 let currentCurrency = { code: 'TWD', rate: 1, symbol: 'NT$' };
 let paymentConfig = { enableCard: true, cardUrl: "", enableEpay: false, epayUrl: "", enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號", lineId: "" };
+const categoriesCol = collection(db, "categories");
+let categories = [];
 onAuthStateChanged(auth, (user) => {
     isAdmin = !!user;
     const isAdminPage = !!document.getElementById('adminLoginScreen');
@@ -73,6 +75,12 @@ onSnapshot(marqueeDoc, (snap) => {
         const chk = document.getElementById('enableMarquee'); if (chk) chk.checked = show;
         const inp = document.getElementById('marqueeTextInput'); if (inp) inp.value = d.text || "";
     }
+});
+
+onSnapshot(query(categoriesCol, orderBy("createdAt", "asc")), (snap) => {
+    categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderAdminCategories();
+    renderCategories();
 });
 
 onSnapshot(query(ordersCol, orderBy("createdAt", "desc")), (snap) => {
@@ -138,10 +146,33 @@ window.handleFilterChange = () => { currentPage = 1; renderProducts(); };
 window.selectCategory = (cat) => { currentCategory = cat; currentPage = 1; renderCategories(); renderProducts(); };
 
 function renderCategories() {
-    const cats = ['All', ...new Set(products.map(p => p.category))];
-    const tabs = document.getElementById('categoryTabs');
-    if (tabs) tabs.innerHTML = cats.map(c => `<button onclick="selectCategory('${c}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${currentCategory === c ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c === 'All' ? '全部卡牌' : c}</button>`).join('');
+    const defaultCats = ['原箱/盒裝', '單卡', '鑑定卡', '週邊配件'];
+    const customCats = categories.map(c => c.name);
+    const prodCats = products.map(p => p.category);
+    const allCats = ['All', ...new Set([...defaultCats, ...customCats, ...prodCats])];
+
+    // 1. 渲染紅框位置的「大分類館別導覽列」
+    const mainBar = document.getElementById('mainCategoryBar');
+    if (mainBar) {
+        mainBar.innerHTML = allCats.map(c => {
+            const active = currentCategory === c;
+            return `<button onclick="selectCategory('${c}')" style="${active ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : 'background:#f8fafc;color:#334155;border-color:#cbd5e1;'}" class="px-4 py-2 rounded-lg text-sm font-extrabold border transition">${c === 'All' ? '🏠 全部商品' : '🏷️ ' + c}</button>`;
+        }).join('');
+    }
+
+    // 2. 隱藏原本搜尋列下方的舊小標籤列（避免重複）
+    const oldTabs = document.getElementById('categoryTabs');
+    if (oldTabs) oldTabs.innerHTML = '';
+
+    // 3. 同步更新後台「上架商品」的分類下拉選單
+    const sel = document.getElementById('newCategory');
+    if (sel) {
+        const prev = sel.value;
+        sel.innerHTML = allCats.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prev) sel.value = prev;
+    }
 }
+
 function getStatusBadgeClass(s) { return { 'On Sale': 'badge-onsale', 'Low Stock': 'badge-lowstock', 'Sold Out': 'badge-soldout' }[s] || 'badge-preorder'; }
 function getStatusLabel(s) {
     return { 'On Sale': '現貨熱賣', 'Pre-order': '新品預購', 'Low Stock': '少量現貨', 'Sold Out': '已售完' }[s] || s;
@@ -395,3 +426,31 @@ window.seedDefaultData = async () => {
 
 window.openLightbox = (src, title) => { document.getElementById('lightboxImg').src = src; document.getElementById('lightboxTitle').textContent = title; document.getElementById('imageLightbox').classList.remove('hidden'); };
 window.closeLightbox = () => document.getElementById('imageLightbox').classList.add('hidden');
+function renderAdminCategories() {
+    const el = document.getElementById('adminCategoryList');
+    if (!el) return;
+    if (categories.length === 0) {
+        el.innerHTML = `<span class="text-xs text-slate-400">目前顯示系統預設分類（原箱/盒裝、單卡、鑑定卡、週邊配件），上方輸入「娃娃玩偶、公仔模型」按新增即可同步到前台紅框處。</span>`;
+        return;
+    }
+    el.innerHTML = categories.map(c => `
+        <span class="inline-flex items-center gap-1.5 bg-white border border-sky-300 text-sky-900 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
+            <span>🏷️ ${c.name}</span>
+            <button type="button" onclick="deleteCategory('${c.id}')" style="color:#dc2626;font-weight:900;background:none;border:none;padding:0 4px;cursor:pointer;" title="刪除此分類">✕</button>
+        </span>`).join('');
+}
+
+window.addCategory = async (e) => {
+    e.preventDefault();
+    const input = document.getElementById('newCategoryName');
+    const name = input.value.trim();
+    if (!name) return;
+    try { await addDoc(categoriesCol, { name, createdAt: serverTimestamp() }); input.value = ""; }
+    catch (err) { alert("新增分類失敗：" + err.message); }
+};
+
+window.deleteCategory = async (id) => {
+    if (confirm("確定刪除此自訂分類？（注意：若該分類下仍有已上架商品，請先將商品刪除或修改分類）")) {
+        await deleteDoc(doc(db, "categories", id));
+    }
+};
