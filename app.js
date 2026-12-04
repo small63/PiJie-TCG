@@ -23,7 +23,7 @@ const settingsDoc = doc(db, "settings", "payment");
 const marqueeDoc = doc(db, "settings", "marquee");
 
 let products = [], banners = [], orders = [], cart = [];
-let currentBannerIdx = 0, bannerTimer = null, currentCategory = 'All', isAdmin = false, currentPage = 1;
+let currentBannerIdx = 0, bannerTimer = null, currentMainCategory = 'All', currentCategory = 'All', isAdmin = false, currentPage = 1;
 const itemsPerPage = 12;
 let currentCurrency = { code: 'TWD', rate: 1, symbol: 'NT$' };
 let paymentConfig = { enableCard: true, cardUrl: "", enableEpay: false, epayUrl: "", enableBank: true, bankInfo: "請聯繫官方客服取得匯款帳號", lineId: "" };
@@ -143,33 +143,42 @@ window.changeCurrency = () => {
 };
 
 window.handleFilterChange = () => { currentPage = 1; renderProducts(); };
-window.selectCategory = (cat) => { currentCategory = cat; currentPage = 1; renderCategories(); renderProducts(); };
+window.selectMainCategory = (mCat) => { currentMainCategory = mCat; currentCategory = 'All'; currentPage = 1; renderCategories(); renderProducts(); };
 
 function renderCategories() {
-    const defaultCats = ['原箱/盒裝', '單卡', '鑑定卡', '週邊配件'];
-    const customCats = categories.map(c => c.name);
-    const prodCats = products.map(p => p.category);
-    const allCats = ['All', ...new Set([...defaultCats, ...customCats, ...prodCats])];
+    const mainCats = ['All', ...new Set([...categories.filter(c => (c.type || 'main') === 'main').map(c => c.name), ...products.map(p => p.mainCategory).filter(Boolean)])];
+    const defaultSubs = ['原箱/盒裝', '單卡', '鑑定卡', '週邊配件'];
+    const customSubs = categories.filter(c => c.type === 'sub').map(c => c.name);
+    const subCats = ['All', ...new Set([...defaultSubs, ...customSubs, ...products.map(p => p.category).filter(Boolean)])];
 
-    // 1. 渲染紅框位置的「大分類館別導覽列」
+    // 1. 前台最上方紅框：大館別導覽列（寶可夢、海賊王、家電等）
     const mainBar = document.getElementById('mainCategoryBar');
     if (mainBar) {
-        mainBar.innerHTML = allCats.map(c => {
-            const active = currentCategory === c;
-            return `<button onclick="selectCategory('${c}')" style="${active ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : 'background:#f8fafc;color:#334155;border-color:#cbd5e1;'}" class="px-4 py-2 rounded-lg text-sm font-extrabold border transition">${c === 'All' ? '🏠 全部商品' : '🏷️ ' + c}</button>`;
+        mainBar.innerHTML = mainCats.map(c => {
+            const active = currentMainCategory === c;
+            return `<button onclick="selectMainCategory('${c}')" style="${active ? 'background:#0f172a;color:#fbbf24;border-color:#0f172a;' : 'background:#f8fafc;color:#334155;border-color:#cbd5e1;'}" class="px-4 py-2 rounded-lg text-sm font-extrabold border transition">${c === 'All' ? '🏠 全部館別' : '🏛️ ' + c}</button>`;
         }).join('');
     }
 
-    // 2. 隱藏原本搜尋列下方的舊小標籤列（避免重複）
-    const oldTabs = document.getElementById('categoryTabs');
-    if (oldTabs) oldTabs.innerHTML = '';
+    // 2. 前台搜尋列下方：子分類標籤列（原箱/盒裝、單卡、全新家電等）
+    const subTabs = document.getElementById('categoryTabs');
+    if (subTabs) {
+        subTabs.innerHTML = subCats.map(c => `<button onclick="selectCategory('${c}')" class="px-4 py-1.5 rounded-full text-xs font-semibold transition ${currentCategory === c ? 'bg-slate-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c === 'All' ? '全部規格' : c}</button>`).join('');
+    }
 
-    // 3. 同步更新後台「上架商品」的分類下拉選單
-    const sel = document.getElementById('newCategory');
-    if (sel) {
-        const prev = sel.value;
-        sel.innerHTML = allCats.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('');
-        if (prev) sel.value = prev;
+    // 3. 同步更新後台「上架控制台」的兩個下拉選單
+    const mainSel = document.getElementById('newMainCategory');
+    if (mainSel) {
+        const prev = mainSel.value;
+        const mOpts = mainCats.filter(c => c !== 'All');
+        mainSel.innerHTML = mOpts.length ? mOpts.map(c => `<option value="${c}">${c}</option>`).join('') : `<option value="綜合館">綜合館 (請先新增館別)</option>`;
+        if (prev && mOpts.includes(prev)) mainSel.value = prev;
+    }
+    const subSel = document.getElementById('newCategory');
+    if (subSel) {
+        const prev = subSel.value;
+        subSel.innerHTML = subCats.filter(c => c !== 'All').map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prev) subSel.value = prev;
     }
 }
 
@@ -183,8 +192,13 @@ function renderProducts() {
     if (!grid) return;
     const keyword = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
     const statusFilter = document.getElementById('statusFilter')?.value || 'All';
+    const filtered = products.filter(p =>
+        (currentMainCategory === 'All' || (p.mainCategory || '綜合館') === currentMainCategory) &&
+        (currentCategory === 'All' || p.category === currentCategory) &&
+        (statusFilter === 'All' || p.status === statusFilter) &&
+        (!keyword || p.name.toLowerCase().includes(keyword) || p.category.toLowerCase().includes(keyword) || (p.mainCategory || '').toLowerCase().includes(keyword))
+    );
 
-    const filtered = products.filter(p => (currentCategory === 'All' || p.category === currentCategory) && (statusFilter === 'All' || p.status === statusFilter) && (!keyword || p.name.toLowerCase().includes(keyword) || p.category.toLowerCase().includes(keyword)));
     if (filtered.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-16 bg-white rounded-xl border border-slate-200 text-slate-400">目前尚無符合條件的卡牌商品。</div>`;
         if (pageBar) pageBar.innerHTML = ''; return;
@@ -240,23 +254,44 @@ window.addProduct = async (e) => {
     e.preventDefault(); const btn = document.getElementById('addBtn'); btn.disabled = true; btn.textContent = "上傳中...";
     let img = "logo.png"; const f = document.getElementById('newImage').files.item(0); if (f) img = await compressImage(f, 400);
     try {
-        await addDoc(productsCol, { name: document.getElementById('newName').value, category: document.getElementById('newCategory').value, priceTWD: Number(document.getElementById('newPrice').value), stock: Number(document.getElementById('newStock').value), status: document.getElementById('newStatus').value, image: img, createdAt: serverTimestamp() });
+            await addDoc(productsCol, {
+            name: document.getElementById('newName').value,
+            mainCategory: document.getElementById('newMainCategory')?.value || '綜合館',
+            category: document.getElementById('newCategory').value,
+            priceTWD: Number(document.getElementById('newPrice').value),
+            stock: Number(document.getElementById('newStock').value),
+            status: document.getElementById('newStatus').value,
+            image: img,
+            createdAt: serverTimestamp()
+        });
+
         e.target.reset();
     } catch (err) { alert("上架失敗：" + err.message); } finally { btn.disabled = false; btn.textContent = "+ 雲端上架"; }
 };
 
-function renderAdminBanners() {
-    const el = document.getElementById('adminBannerList');
-    if (el) el.innerHTML = banners.map(b => `<div class="bg-white p-2.5 rounded-lg border border-blue-200 flex items-center justify-between gap-2"><div class="flex items-center gap-2 overflow-hidden"><img src="${b.image}" class="w-12 h-8 object-cover rounded shrink-0"><div class="truncate"><div class="text-xs font-bold text-slate-800 truncate">${b.title}</div><div class="text-[10px] text-slate-400 truncate">${b.tag}</div></div></div><button onclick="deleteBanner('${b.id}')" class="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded shrink-0">刪除</button></div>`).join('');
+function renderAdminCategories() {
+    const mainEl = document.getElementById('adminMainCatList');
+    const subEl = document.getElementById('adminSubCatList');
+    const renderChips = (list, emptyMsg) => list.length === 0
+        ? `<span class="text-xs text-slate-400">${emptyMsg}</span>`
+        : list.map(c => `<span class="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm"><span>${c.name}</span><button type="button" onclick="deleteCategory('${c.id}')" style="color:#dc2626;font-weight:900;background:none;border:none;padding:0 3px;cursor:pointer;">✕</button></span>`).join('');
+
+    if (mainEl) mainEl.innerHTML = renderChips(categories.filter(c => (c.type || 'main') === 'main'), '尚未新增大館別（如：寶可夢、海賊王）');
+    if (subEl) subEl.innerHTML = renderChips(categories.filter(c => c.type === 'sub'), '預設已有：原箱/盒裝、單卡、鑑定卡、週邊配件（可再新增其他品項）');
 }
 
-window.addBanner = async (e) => {
-    e.preventDefault(); const btn = document.getElementById('addBannerBtn'); btn.disabled = true; btn.textContent = "上傳中...";
-    let img = "logo.png"; const f = document.getElementById('bannerImage').files.item(0); if (f) img = await compressImage(f, 900);
-    try { await addDoc(bannersCol, { tag: document.getElementById('bannerTag').value, title: document.getElementById('bannerTitle').value, desc: document.getElementById('bannerDesc').value, image: img, createdAt: serverTimestamp() }); e.target.reset(); }
-    catch (err) { alert("新增輪播失敗：" + err.message); } finally { btn.disabled = false; btn.textContent = "+ 新增輪播"; }
+window.addCategory = async (e, type = 'main') => {
+    e.preventDefault();
+    const input = document.getElementById(type === 'main' ? 'newMainCatName' : 'newSubCatName');
+    const name = input.value.trim();
+    if (!name) return;
+    try { await addDoc(categoriesCol, { name, type, createdAt: serverTimestamp() }); input.value = ""; }
+    catch (err) { alert("新增分類失敗：" + err.message); }
 };
-window.deleteBanner = async (id) => { if (confirm('確定刪除此則輪播消息？')) await deleteDoc(doc(db, "banners", id)); };
+
+window.deleteCategory = async (id) => {
+    if (confirm("確定刪除此分類？")) await deleteDoc(doc(db, "categories", id));
+};
 
 window.saveMarqueeSetting = async (e) => {
     e.preventDefault();
