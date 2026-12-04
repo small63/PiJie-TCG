@@ -72,42 +72,50 @@
                 <div class="text-center py-6 text-slate-400 text-sm bg-white rounded-lg border border-purple-200">目前尚無客戶訂單</div>
             </div>
         </div>
-                <!-- 🏷️ 主分類管理（可隨時新增/刪除 寶可夢卡牌、娃娃玩偶、公仔模型等分類） -->
-        <div class="bg-sky-50 border-2 border-sky-400 rounded-xl p-6 shadow-sm">
-            <h3 class="text-lg font-bold text-sky-900 mb-3">🏷️ 館別主分類管理（同步顯示於前台紅框區與上架選單）</h3>
-            <form onsubmit="addCategory(event)" class="flex flex-wrap gap-2 bg-white p-3.5 rounded-lg border border-sky-200 mb-3">
-                <input type="text" id="newCategoryName" placeholder="輸入新分類名稱 (例: 娃娃玩偶、公仔模型、盲盒)" required class="flex-1 min-w-[200px] border rounded-lg px-3 py-2 text-sm">
-                <button type="submit" style="background-color:#0369a1 !important;color:#fff !important;font-weight:800;padding:0.5rem 1.25rem;border-radius:8px;border:none;cursor:pointer;">+ 新增分類</button>
-            </form>
-            <div id="adminCategoryList" class="flex flex-wrap gap-2"></div>
+                   <!-- 1. 雙層分類管理（左：大館別 / 右：子規格品項，皆可自由新增刪除） -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-sky-50 border-2 border-sky-400 rounded-xl p-5 shadow-sm">
+                <h3 class="text-base font-bold text-sky-900 mb-2">🏛️ 第一層：館別主分類（如：寶可夢、海賊王、家電）</h3>
+                <form onsubmit="addCategory(event, 'main')" class="flex gap-2 bg-white p-2.5 rounded-lg border border-sky-200 mb-3">
+                    <input type="text" id="newMainCatName" placeholder="輸入大館別名稱..." required class="flex-1 border rounded-lg px-3 py-1.5 text-sm">
+                    <button type="submit" style="background-color:#0369a1 !important;color:#fff !important;font-weight:800;padding:0.4rem 1rem;border-radius:8px;border:none;cursor:pointer;white-space:nowrap;">+ 新增館別</button>
+                </form>
+                <div id="adminMainCatList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="bg-indigo-50 border-2 border-indigo-400 rounded-xl p-5 shadow-sm">
+                <h3 class="text-base font-bold text-indigo-900 mb-2">🏷️ 第二層：商品子分類（如：原箱/盒裝、單卡、全新家電）</h3>
+                <form onsubmit="addCategory(event, 'sub')" class="flex gap-2 bg-white p-2.5 rounded-lg border border-indigo-200 mb-3">
+                    <input type="text" id="newSubCatName" placeholder="輸入子分類名稱..." required class="flex-1 border rounded-lg px-3 py-1.5 text-sm">
+                    <button type="submit" style="background-color:#4338ca !important;color:#fff !important;font-weight:800;padding:0.4rem 1rem;border-radius:8px;border:none;cursor:pointer;white-space:nowrap;">+ 新增子分類</button>
+                </form>
+                <div id="adminSubCatList" class="flex flex-wrap gap-2"></div>
+            </div>
         </div>
 
-        <!-- 2. 寶可夢卡牌上架控制台 -->
+        <!-- 2. 商品上架控制台（同時選擇「所屬大館別」與「子分類」） -->
         <div class="bg-amber-50 border-2 border-amber-400 rounded-xl p-6 shadow-sm">
-            <h3 class="text-lg font-bold text-amber-900 mb-4">🃏 寶可夢卡牌上架控制台</h3>
+            <h3 class="text-lg font-bold text-amber-900 mb-4">📦 商品上架控制台</h3>
             <form id="addProductForm" onsubmit="addProduct(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white p-4 rounded-lg border border-amber-200">
-                <input type="text" id="newName" placeholder="商品名稱 (例: 日版 151 原箱)" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2">
-                <select id="newCategory" class="border rounded-lg px-3 py-2 text-sm">
-                    <option value="原箱/盒裝">原箱/盒裝</option>
-                    <option value="單卡">單卡</option>
-                    <option value="鑑定卡">鑑定卡</option>
-                    <option value="週邊配件">週邊配件</option>
-                </select>
+                <input type="text" id="newName" placeholder="商品名稱 (例: 日版 151 原箱 / 變頻冰箱)" required class="border rounded-lg px-3 py-2 text-sm md:col-span-2">
+                <select id="newMainCategory" title="選擇所屬大館別" class="border rounded-lg px-3 py-2 text-sm font-bold text-sky-900 bg-sky-50/50"></select>
+                <select id="newCategory" title="選擇子分類" class="border rounded-lg px-3 py-2 text-sm"></select>
                 <input type="number" id="newPrice" placeholder="價格 (TWD)" required class="border rounded-lg px-3 py-2 text-sm">
                 <input type="number" id="newStock" placeholder="庫存數量" min="0" value="10" required class="border rounded-lg px-3 py-2 text-sm">
-                <select id="newStatus" class="border rounded-lg px-3 py-2 text-sm">
-                    <option value="On Sale">On Sale (現貨熱賣)</option>
-                    <option value="Pre-order">Pre-order (新品預購)</option>
-                    <option value="Low Stock">Low Stock (少量現貨)</option>
-                    <option value="Sold Out">Sold Out (已售完)</option>
+                <select id="newStatus" class="border rounded-lg px-3 py-2 text-sm md:col-span-2">
+                    <option value="On Sale">現貨熱賣</option>
+                    <option value="Pre-order">新品預購</option>
+                    <option value="Low Stock">少量現貨</option>
+                    <option value="Sold Out">已售完</option>
                 </select>
-                <div class="md:col-span-4 flex items-center gap-2 text-xs text-slate-500 pt-1">
-                    <label class="font-semibold text-slate-700 whitespace-nowrap">上傳商品實拍圖:</label>
+                <div class="md:col-span-2 flex items-center gap-2 text-xs text-slate-500 pt-1">
+                    <label class="font-semibold text-slate-700 whitespace-nowrap">實拍圖:</label>
                     <input type="file" id="newImage" accept="image/*" class="text-xs">
                 </div>
                 <button type="submit" id="addBtn" class="md:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-lg px-4 py-2 text-sm transition">+ 雲端上架</button>
             </form>
         </div>
+
 
         <!-- 3. 最新消息輪播管理 -->
         <div class="bg-blue-50 border-2 border-blue-400 rounded-xl p-6 shadow-sm">
